@@ -1,5 +1,5 @@
-// Problem Name: Giant Pizza
-// Problem Link: https://cses.fi/problemset/task/1684/
+// Problem Name: Unusual Matrix
+// Problem Link: https://codeforces.com/contest/1475/problem/F
 
 #include <bits/stdc++.h>
 #include <ext/pb_ds/assoc_container.hpp>
@@ -83,6 +83,16 @@ struct TwoSatSolver {
         adj_t[b].PB(NOT(a));
     }
 
+    void addXOR(int a, int b) {
+        addOR(a, b);
+        addOR(NOT(a), NOT(b));
+    }
+
+    void addXNOR(int a, int b) {
+        addOR(a, NOT(b));
+        addOR(b, NOT(a));
+    }
+
     vi solve() {
         for (int i = 1; i <= 2 * n; i++) {
             if (!vis[i]) dfs1(i);
@@ -101,33 +111,42 @@ struct TwoSatSolver {
 
 };
 
+void f(string &a, string &b) {
+    int n = (int)a.size();
+    for (int i = 0; i < n; i++) {
+        a[i] = '0' + (a[i] != b[i]);
+    }
+}
+
 void solve(int tst){
 
-    int n, m;
-    cin >> n >> m;
-    swap(n, m);
+    int n;
+    cin >> n;
 
-    TwoSatSolver ts(n);
+    TwoSatSolver ts(2 * n);
 
-    for (int i = 0; i < m; i++) {
-        char a, c;
-        int b, d;
-        cin >> a >> b >> c >> d;
-        if (a == '-') b += n;
-        if (c == '-') d += n;
-        ts.addOR(b, d);
+    vector<string> a(n);
+    string s;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    for (int i = 0; i < n; i++) {
+        cin >> s;
+        f(a[i], s);
+    }
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (a[i][j] == '1') {
+                ts.addXOR(i + 1, j + 1 + n);
+            }
+            else {
+                ts.addXNOR(i + 1, j + 1 + n);
+            }
+        }
     }
 
     vi ans = ts.solve();
-
-    if (ans[0] == -1) {
-        cout << "IMPOSSIBLE\n";
-        return;
-    }
-    for (int i = 1; i <= n; i++) {
-        if (ans[i]) cout << "+ ";
-        else cout << "- ";
-    }
+    if (ans[0] == -1) cout << "NO\n";
+    else cout << "YES\n";
 
 }
 
@@ -136,7 +155,7 @@ signed main(){
     cin.tie(0);
     // pre();
     int tc = 1;
-    // cin >> tc;
+    cin >> tc;
     for (int i = 1; i <= tc; i++) solve(i);
     return 0;
 }
